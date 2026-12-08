@@ -41,5 +41,24 @@ def halo(nama: str):
     return {"pesan": f"Halo, {nama}"}
 
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(MatkulIn):
+    id: int
+
+
+DATA: list[dict] = [
+    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"id": 3, "kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
+    {"id": 4, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+]
+# Pasang response_model=list[MatkulOut] pada GET /matkul
+# dan response_model=MatkulOut pada GET /matkul/{kode}
+
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
