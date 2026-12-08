@@ -23,13 +23,13 @@ def beranda():
     return {"pesan": "API KRS berjalan"}
 
 # TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
-@app.get("/matkul")
+@app.get("/matkul", response_model=list[MatkulOut])
 def daftar_matkul(sks: int | None = None, batas: int = 7):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
 
 # TODO 2: GET /matkul/{kode}, 404 bila tidak ada
-@app.get("/matkul/{kode}")
+@app.get("/matkul/{kode}", response_model=MatkulOut)
 def detail_matkul(kode: str):
     for m in DATA:
         if m["kode"] == kode:
@@ -59,6 +59,18 @@ DATA: list[dict] = [
 ]
 # Pasang response_model=list[MatkulOut] pada GET /matkul
 # dan response_model=MatkulOut pada GET /matkul/{kode}
+
+@app.post("/matkul", response_model=MatkulOut, status_code=201)
+def tambah_matkul(m: MatkulIn):
+    if any(item["kode"] == m.kode for item in DATA):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Mata kuliah dengan kode {m.kode} sudah ada",
+        )
+    next_id = max((item["id"] for item in DATA), default=0) + 1
+    baru = {"id": next_id, **m.model_dump()}
+    DATA.append(baru)
+    return baru
 
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
