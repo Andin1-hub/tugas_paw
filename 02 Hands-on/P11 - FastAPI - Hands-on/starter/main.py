@@ -11,11 +11,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(MatkulIn):
+    id: int
+
+
 DATA: list[dict] = [
-    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
-    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"id": 3, "kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
+    {"id": 4, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
 
 @app.get("/")
@@ -41,25 +51,6 @@ def halo(nama: str):
     return {"pesan": f"Halo, {nama}"}
 
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
-class MatkulIn(BaseModel):
-    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
-    nama: str = Field(min_length=3)
-    sks: int = Field(ge=1, le=6)
-
-
-class MatkulOut(MatkulIn):
-    id: int
-
-
-DATA: list[dict] = [
-    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"id": 3, "kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
-    {"id": 4, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
-]
-# Pasang response_model=list[MatkulOut] pada GET /matkul
-# dan response_model=MatkulOut pada GET /matkul/{kode}
-
 @app.post("/matkul", response_model=MatkulOut, status_code=201)
 def tambah_matkul(m: MatkulIn):
     if any(item["kode"] == m.kode for item in DATA):
@@ -73,4 +64,15 @@ def tambah_matkul(m: MatkulIn):
     return baru
 
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
+@app.put("/matkul/{kode}", response_model=MatkulOut)
+def ubah_matkul(kode: str, m: MatkulIn):
+    for idx, item in enumerate(DATA):
+        if item["kode"] == kode:
+            if m.kode != kode and any(other["kode"] == m.kode for other in DATA):
+                raise HTTPException(status_code=409, detail="Kode sudah ada")
+            diubah = {"id": item["id"], **m.model_dump()}
+            DATA[idx] = diubah
+            return diubah
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
+
 # TODO tingkat 3: CORSMiddleware untuk http://localhost:3000
