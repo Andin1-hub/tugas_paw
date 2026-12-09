@@ -1,4 +1,3 @@
-# TODO: class Matkul(Base) untuk tabel matkul: id, kode, nama, sks
 from sqlalchemy import CheckConstraint, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database import Base
@@ -11,3 +10,4 @@ class Matkul(Base):
     kode: Mapped[str] = mapped_column(String(12), unique=True, nullable=False)
     nama: Mapped[str] = mapped_column(Text, nullable=False)
     sks: Mapped[int] = mapped_column(Integer, nullable=False)
+    deskripsi: Mapped[str | None] = mapped_column(Text, nullable=True)
